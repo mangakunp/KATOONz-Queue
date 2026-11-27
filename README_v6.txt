@@ -1,4 +1,4 @@
-KATOONz Queue v6.0.4 — Player Library + Hand Levels
+KATOONz Queue v6.0.5 — Player Library + Hand Levels
 
 ใหม่
 - หน้า 1 เปลี่ยนเป็น “คลังผู้เล่น” เก็บสมาชิกถาวร
@@ -25,3 +25,19 @@ Lv.4 -> N
 
 อัป GitHub:
 ใช้ index.html, mobile-enhancements.css, mobile-enhancements.js ทับ v6.0.3 เดิม
+
+
+เพิ่มใน v6.0.5 — Pastel Skill Bars
+เปลี่ยนการแสดงระดับมือจากตัวอักษร BB/NB/BG/N/S เป็นแถบสีพาสเทล:
+
+BB = Pink
+NB = Blue
+BG = Green
+N  = Red
+S  = Yellow
+
+หมายเหตุ:
+- ระบบภายในยังเก็บระดับเป็น BB/NB/BG/N/S เหมือนเดิม
+- โหมดบาลานซ์มือยังทำงานตามระดับจริง
+- แถบสีใช้เพื่อแสดงผลหน้าจอเท่านั้น
+- ในหน้าตั้งค่า/แก้ไขผู้เล่น ยังเลือก BB/NB/BG/N/S ได้ตามเดิม

@@ -1,5 +1,5 @@
 
-/* KATOONz Queue v6.0.4 — Smartphone UI + Pairing Modes */
+/* KATOONz Queue v6.0.5 — Smartphone UI + Pairing Modes */
 (()=>{
   "use strict";
 
@@ -14,7 +14,10 @@
   function memberLevelRank(id){return LEVELS[memberLevel(id)].rank}
   function setMemberLevel(id,lv){levelMap[String(id)]=normalizeLevel(lv);saveLevelMap()}
   function removeMemberLevel(id){delete levelMap[String(id)];saveLevelMap()}
-  function levelBadgeHtml(id){const lv=memberLevel(id),i=LEVELS[lv];return `<span class="level-badge ${i.cls}" title="ระดับมือ ${i.label}">${i.label}</span>`}
+  function levelBadgeHtml(id){
+    const lv=memberLevel(id),i=LEVELS[lv];
+    return `<span class="level-badge ${i.cls}" title="ระดับมือ ${i.label}" aria-label="ระดับมือ ${i.label}"></span>`
+  }" title="ระดับมือ ${i.label}">${i.label}</span>`}
   if(typeof state==="undefined" || typeof save!=="function" || typeof render!=="function"){
     console.error("KATOONz v6 layer: core app not loaded");
     return;
