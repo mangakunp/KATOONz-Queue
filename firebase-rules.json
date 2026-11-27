@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "pinRooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}

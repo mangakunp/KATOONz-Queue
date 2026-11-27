@@ -1,17 +1,22 @@
-KATOONz x TOMO v5.5 — Firebase Setup
+KATOONz Queue v6.0.6 — Firebase Setup
 
-1. Firebase Console > Authentication > Sign-in method
-   เปิดใช้งาน Email/Password
+1) Firebase Console > Authentication > Sign-in method
+   เปิด Anonymous
 
-2. Realtime Database > Rules
-   วางเนื้อหาจาก database.rules.json แล้วกด Publish
+2) Realtime Database > Rules
+   วางเนื้อหาไฟล์ firebase-rules.json แล้วกด Publish
 
-3. GitHub Pages
-   อัปโหลดไฟล์ v5.5 ทั้งหมดทับไฟล์เดิม แล้ว Commit changes
+3) อัปไฟล์ใน ZIP ทับ Repository KATOONz-Queue
+   ไฟล์ใหม่ที่ต้องมี:
+   - firebase-config.js
+   - online-pin-sync.js
+   - firebase-rules.json (ไม่จำเป็นต้องเสิร์ฟในเว็บ แต่เก็บไว้เป็น reference)
 
-การใช้งาน
-- ไม่ Login: Offline 100% เหมือนเดิม
-- Login: สมัครด้วยอีเมล/รหัสผ่าน แล้ว Save Cloud / Load Cloud
-- ข้อมูลแยกตาม Firebase UID ของแต่ละบัญชี จึงไม่ทับกัน
-- Cloud ไม่ Auto-sync เพื่อป้องกันข้อมูลอีกเครื่องทับโดยไม่ตั้งใจ
-- QR รับเงินไม่ส่งขึ้น Cloud
+4) เปิดเว็บบนคอม/มือถือ
+   ใส่ PIN 6 หลักเดียวกัน เช่น 123456
+   ทั้งสองอุปกรณ์จะเห็นข้อมูลห้องเดียวกัน
+
+สำคัญ:
+- เวอร์ชันนี้ Online-only
+- Service Worker และ Cache เก่าจะถูก unregister/ล้างเมื่อเปิด v6.0.6
+- หาก Offline ระบบจะล็อกการแก้ไขจนกว่าจะกลับมา Online

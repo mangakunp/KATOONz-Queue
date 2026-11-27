@@ -1,4 +1,4 @@
-KATOONz Queue v6.0.5 — Player Library + Hand Levels
+KATOONz Queue v6.0.6 — Player Library + Hand Levels
 
 ใหม่
 - หน้า 1 เปลี่ยนเป็น “คลังผู้เล่น” เก็บสมาชิกถาวร
@@ -27,7 +27,7 @@ Lv.4 -> N
 ใช้ index.html, mobile-enhancements.css, mobile-enhancements.js ทับ v6.0.3 เดิม
 
 
-เพิ่มใน v6.0.5 — Pastel Skill Bars
+เพิ่มใน v6.0.6 — Pastel Skill Bars
 เปลี่ยนการแสดงระดับมือจากตัวอักษร BB/NB/BG/N/S เป็นแถบสีพาสเทล:
 
 BB = Pink
@@ -41,3 +41,21 @@ S  = Yellow
 - โหมดบาลานซ์มือยังทำงานตามระดับจริง
 - แถบสีใช้เพื่อแสดงผลหน้าจอเท่านั้น
 - ในหน้าตั้งค่า/แก้ไขผู้เล่น ยังเลือก BB/NB/BG/N/S ได้ตามเดิม
+
+
+เพิ่มใน v6.0.6 — Online PIN Sync
+- ใช้ PIN 6 หลักเชื่อมข้อมูลข้ามคอม / Smartphone / iPad
+- Sync แบบ Realtime
+- Sync ทั้ง:
+  * คลังผู้เล่น
+  * ระดับมือ BB/NB/BG/N/S (แสดงเป็นแถบสีพาสเทล)
+  * รายชื่อวันนี้
+  * คิว / สถานะรอ / จำนวนเกม
+  * สนาม / ผู้เล่นในสนาม / เวลาเล่น
+  * คิวล่วงหน้า
+  * จำนวนลูก
+  * ค่าใช้จ่าย
+  * ประวัติและ Pairing Mode
+- Online-only: ถ้า Offline จะล็อกการแก้ไข
+- ล้าง Service Worker/Cache เก่าอัตโนมัติ เพื่อไม่ให้ไฟล์ Offline รุ่นเก่ามาทับ
+- PIN ถูก hash ก่อนใช้เป็น path ของห้องข้อมูล

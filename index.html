@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css?v=5.9.9.2">
-  <link rel="stylesheet" href="mobile-enhancements.css?v=6.0.5">
-  <title>KATOONz x TOMO Queue Manager v6.0.5</title>
+  <link rel="stylesheet" href="mobile-enhancements.css?v=6.0.6">
+  <title>KATOONz x TOMO Queue Manager v6.0.6</title>
 </head>
 <body>
 <div class="app-shell">
@@ -20,7 +20,7 @@
       <div class="brand-icon">🏸</div>
       <div>
         <b>KATOONz x TOMO</b>
-        <small>Queue Manager · v6.0.5</small>
+        <small>Queue Manager · v6.0.6</small>
       </div>
     </div>
     <nav class="side-nav">
@@ -71,6 +71,24 @@
         <span>💾 บันทึกในเครื่อง</span>
       </div>
     </header>
+    <section id="pinSyncBar" class="pin-sync-bar">
+      <div class="pin-sync-left">
+        <span id="pinSyncDot" class="sync-dot offline"></span>
+        <div>
+          <b id="pinSyncTitle">Online PIN Sync</b>
+          <small id="pinSyncStatus">ยังไม่ได้เชื่อมต่อ</small>
+        </div>
+      </div>
+      <div id="pinSyncConnect" class="pin-sync-connect">
+        <input id="pinSyncInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="PIN 6 หลัก">
+        <button id="pinSyncJoinBtn" type="button" class="primary">เชื่อมต่อ</button>
+      </div>
+      <div id="pinSyncConnected" class="pin-sync-connected hidden">
+        <span class="pin-room-badge">🔐 ห้อง <b id="pinRoomMasked">••••••</b></span>
+        <button id="pinSyncDisconnectBtn" type="button" class="ghost-btn">ออกจากห้อง</button>
+      </div>
+    </section>
+
 
     <main>
       <section id="playersPage" class="page active">
@@ -365,7 +383,13 @@
   <button type="button" data-mobile-go="cost"><span>💰</span><b>ค่าใช้จ่าย</b></button>
 </nav>
 
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js?v=6.0.6"></script>
 <script src="app.js?v=5.9.9.2"></script>
-<script src="mobile-enhancements.js?v=6.0.5"></script>
+<script src="mobile-enhancements.js?v=6.0.6"></script>
+<script src="online-pin-sync.js?v=6.0.6"></script>
 </body>
 </html>
