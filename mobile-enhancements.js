@@ -1,48 +1,20 @@
 
-/* KATOONz Queue v6.0.3 — Smartphone UI + Pairing Modes */
+/* KATOONz Queue v6.0.4 — Smartphone UI + Pairing Modes */
 (()=>{
   "use strict";
 
-  const LEVEL_KEY="katoonz_member_levels_v6";
-  const LEVELS={
-    1:{label:"Lv.1",name:"เริ่มต้น",cls:"lv1"},
-    2:{label:"Lv.2",name:"พื้นฐาน",cls:"lv2"},
-    3:{label:"Lv.3",name:"กลาง",cls:"lv3"},
-    4:{label:"Lv.4",name:"แข็งแรง",cls:"lv4"}
-  };
-
-  function loadLevelMap(){
-    try{
-      const x=JSON.parse(localStorage.getItem(LEVEL_KEY)||"{}");
-      return x && typeof x==="object" ? x : {};
-    }catch(e){return {}}
-  }
-  function saveLevelMap(){
-    try{localStorage.setItem(LEVEL_KEY,JSON.stringify(levelMap))}catch(e){}
-  }
+  const LEVEL_KEY="katoonz_member_hand_levels_v6";
+  const OLD_LEVEL_KEY="katoonz_member_levels_v6";
+  const LEVELS={BB:{label:"BB",rank:1,cls:"bb"},NB:{label:"NB",rank:2,cls:"nb"},BG:{label:"BG",rank:3,cls:"bg"},N:{label:"N",rank:4,cls:"n"},S:{label:"S",rank:5,cls:"s"}};
+  function loadLevelMap(){try{const cur=JSON.parse(localStorage.getItem(LEVEL_KEY)||"{}");if(cur&&Object.keys(cur).length)return cur;const old=JSON.parse(localStorage.getItem(OLD_LEVEL_KEY)||"{}");const cv={};const map={1:"BB",2:"NB",3:"BG",4:"N"};Object.keys(old||{}).forEach(id=>cv[id]=map[Number(old[id])]||"BG");localStorage.setItem(LEVEL_KEY,JSON.stringify(cv));return cv}catch(e){return {}}}
+  function saveLevelMap(){try{localStorage.setItem(LEVEL_KEY,JSON.stringify(levelMap))}catch(e){}}
   let levelMap=loadLevelMap();
-
-  function normalizeLevel(v){
-    const n=Number(v);
-    return [1,2,3,4].includes(n)?n:2;
-  }
-  function memberLevel(id){
-    return normalizeLevel(levelMap[String(id)] ?? levelMap[id] ?? 2);
-  }
-  function setMemberLevel(id,lv){
-    levelMap[String(id)]=normalizeLevel(lv);
-    saveLevelMap();
-  }
-  function removeMemberLevel(id){
-    delete levelMap[String(id)];
-    delete levelMap[id];
-    saveLevelMap();
-  }
-  function levelBadgeHtml(id){
-    const lv=memberLevel(id),info=LEVELS[lv];
-    return `<span class="level-badge ${info.cls}" title="${info.label} ${info.name}">${info.label}</span>`;
-  }
-
+  function normalizeLevel(v){if(typeof v==="string"&&LEVELS[v])return v;return ({1:"BB",2:"NB",3:"BG",4:"N",5:"S"})[Number(v)]||"BG"}
+  function memberLevel(id){return normalizeLevel(levelMap[String(id)]??"BG")}
+  function memberLevelRank(id){return LEVELS[memberLevel(id)].rank}
+  function setMemberLevel(id,lv){levelMap[String(id)]=normalizeLevel(lv);saveLevelMap()}
+  function removeMemberLevel(id){delete levelMap[String(id)];saveLevelMap()}
+  function levelBadgeHtml(id){const lv=memberLevel(id),i=LEVELS[lv];return `<span class="level-badge ${i.cls}" title="ระดับมือ ${i.label}">${i.label}</span>`}
   if(typeof state==="undefined" || typeof save!=="function" || typeof render!=="function"){
     console.error("KATOONz v6 layer: core app not loaded");
     return;
@@ -56,8 +28,8 @@
     },
     levelbalance:{
       icon:"💪",name:"บาลานซ์มือ",
-      desc:"จัดเกมตามกลุ่มระดับใกล้กัน: Lv.1–2 เล่นด้วยกัน และ Lv.3–4 เล่นด้วยกัน",
-      note:"แยกกลุ่ม Lv.1–2 / Lv.3–4 ก่อน แล้วค่อยจัดคู่ภายในกลุ่ม"
+      desc:"จัดเกมให้ระดับมือใกล้กัน: BB/NB, BG/N และ S จะถูกจับกับระดับใกล้เคียงก่อน",
+      note:"เลือก 4 คนที่ระดับมือใกล้กันที่สุด แล้วค่อยบาลานซ์ทีม"
     },
     newpeople:{
       icon:"🆕",name:"เจอคนใหม่",
@@ -135,36 +107,14 @@
 
 
 
-  function skillBandForLevel(lv){
-    lv=normalizeLevel(lv);
-    return lv<=2 ? "low" : "high";
-  }
-
-  function skillBandForMember(id){
-    return skillBandForLevel(memberLevel(id));
-  }
-
-  function skillBandLabelFromIds(ids){
-    if(!ids?.length)return "";
-    const bands=new Set(ids.map(skillBandForMember));
-    if(bands.size===1){
-      return [...bands][0]==="low" ? "Lv.1–2" : "Lv.3–4";
-    }
-    const levels=ids.map(memberLevel).sort((a,b)=>a-b);
-    return `Lv.${levels[0]}–${levels[levels.length-1]}`;
-  }
-
-  function groupLevelSpread(ids){
-    const levels=ids.map(memberLevel);
-    return Math.max(...levels)-Math.min(...levels);
-  }
-
-  function sameBand(ids){
-    return new Set(ids.map(skillBandForMember)).size===1;
-  }
+  function skillBandForLevel(lv){const r=LEVELS[normalizeLevel(lv)].rank;return r<=2?"beginner":r<=4?"middle":"advanced"}
+  function skillBandForMember(id){return skillBandForLevel(memberLevel(id))}
+  function skillBandLabelFromIds(ids){const ranks=ids.map(memberLevelRank);const map={1:"BB",2:"NB",3:"BG",4:"N",5:"S"};const mn=Math.min(...ranks),mx=Math.max(...ranks);return mn===mx?map[mn]:`${map[mn]}–${map[mx]}`}
+  function groupLevelSpread(ids){const r=ids.map(memberLevelRank);return Math.max(...r)-Math.min(...r)}
+  function sameBand(ids){return new Set(ids.map(skillBandForMember)).size===1}
 
   function teamLevelTotal(a,b){
-    return memberLevel(a)+memberLevel(b);
+    return memberLevelRank(a)+memberLevelRank(b);
   }
 
   function levelBalanceScore(z){
@@ -276,49 +226,19 @@
 
 
   function chooseSkillBandGroup(queue){
-    if(!queue || queue.length<4)return null;
-
-    // Respect waiting order inside each skill band.
-    const low=queue.filter(p=>skillBandForMember(p.memberId)==="low");
-    const high=queue.filter(p=>skillBandForMember(p.memberId)==="high");
-
-    const first=queue[0];
-    const firstBand=first ? skillBandForMember(first.memberId) : null;
-
-    // Oldest waiting player's band gets first chance if it can make a full game.
-    if(firstBand==="low" && low.length>=4)return low.slice(0,4);
-    if(firstBand==="high" && high.length>=4)return high.slice(0,4);
-
-    // Otherwise keep courts moving with the other complete band.
-    if(low.length>=4 && high.length<4)return low.slice(0,4);
-    if(high.length>=4 && low.length<4)return high.slice(0,4);
-
-    // If both bands can play, compare the oldest queue position in each band.
-    if(low.length>=4 && high.length>=4){
-      const lq=Number(low[0].queuePos)||0;
-      const hq=Number(high[0].queuePos)||0;
-      return lq<=hq ? low.slice(0,4) : high.slice(0,4);
-    }
-
-    // Fallback only when neither band has 4 people:
-    // choose 4 from the first 8 whose level spread is smallest,
-    // then prefer lower queue-index sum.
-    const pool=queue.slice(0,Math.min(8,queue.length));
+    if(!queue||queue.length<4)return null;
+    const pool=queue.slice(0,Math.min(12,queue.length));
     let best=null,bestScore=Infinity;
     combinations(pool).forEach(four=>{
       const ids=four.map(p=>p.memberId);
-      if(typeof ruleGroupAllowed==="function" && !ruleGroupAllowed(ids))return;
+      if(typeof ruleGroupAllowed==="function"&&!ruleGroupAllowed(ids))return;
       if(!bestPair(ids,"levelbalance"))return;
-
-      const spread=groupLevelSpread(ids);
-      const mixed=sameBand(ids)?0:1;
-      const idxSum=four.reduce((n,p)=>n+pool.indexOf(p),0);
-
-      // A cross-band game is a last resort; level spread dominates.
-      const score=mixed*10000 + spread*1000 + idxSum*10;
+      const ranks=ids.map(memberLevelRank),spread=Math.max(...ranks)-Math.min(...ranks),avg=ranks.reduce((a,b)=>a+b,0)/4;
+      const dev=ranks.reduce((n,r)=>n+Math.abs(r-avg),0),idx=four.reduce((n,p)=>n+pool.indexOf(p),0),old=four.includes(pool[0])?0:250;
+      const score=spread*900+dev*180+idx*22+old;
       if(score<bestScore){best=four;bestScore=score}
     });
-    return best;
+    return best||pool.slice(0,4);
   }
 
   function generateModePlan(){
@@ -433,7 +353,7 @@
           const right=[paired[2],paired[3]].map(id=>member(id)?.name||("ID "+id));
           const bal = mode()==="levelbalance" ? levelBalanceScore(paired) : null;
           const balLine = bal
-            ? `<div class="level-balance-note">💪 ทีม ${bal.left} vs ${bal.right} · ต่าง ${bal.diff}</div>`
+            ? `<div class="level-balance-note">💪 คะแนนมือ ${bal.left} vs ${bal.right} · ต่าง ${bal.diff}</div>`
             : "";
           const bandLine = mode()==="levelbalance"
             ? `<div class="skill-band-note">🎯 กลุ่ม ${esc(it.skillBand||skillBandLabelFromIds(it.ids))}</div>`
@@ -459,7 +379,7 @@
     openMemberModal=function(id=null){
       coreOpenMemberModal(id);
       const sel=document.querySelector("#memberLvSelect");
-      if(sel)sel.value=String(id?memberLevel(id):2);
+      if(sel)sel.value=id?memberLevel(id):"BG";
     };
     const addBtn=document.querySelector("#addMemberBtn");
     if(addBtn)addBtn.onclick=()=>openMemberModal();
@@ -470,7 +390,7 @@
     saveMemberBtn.onclick=()=>{
       const name=document.querySelector("#memberNameInput")?.value.trim()||"";
       if(!name)return alert("กรุณาใส่ชื่อผู้เล่น");
-      const lv=normalizeLevel(document.querySelector("#memberLvSelect")?.value||2);
+      const lv=normalizeLevel(document.querySelector("#memberLvSelect")?.value||"BG");
 
       if(memberEditId){
         const m=member(memberEditId);
@@ -495,7 +415,7 @@
     openQuickEdit=function(id){
       coreOpenQuickEdit(id);
       const lv=document.querySelector("#quickLvSelect");
-      if(lv)lv.value=String(memberLevel(id));
+      if(lv)lv.value=memberLevel(id);
       const title=document.querySelector("#quickEditTitle");
       if(title)title.textContent="แก้ไขผู้เล่น";
     };
@@ -509,7 +429,7 @@
       const name=document.querySelector("#quickNameInput")?.value.trim()||"";
       if(!name)return alert("กรุณาใส่ชื่อ");
       m.name=name;
-      setMemberLevel(m.id,document.querySelector("#quickLvSelect")?.value||2);
+      setMemberLevel(m.id,document.querySelector("#quickLvSelect")?.value||"BG");
       save();
       closeModals();
       render();
@@ -532,13 +452,12 @@
   function decorateLevels(){
     // Member database
     document.querySelectorAll("#memberList .member-row").forEach(row=>{
-      const btn=row.querySelector("[data-id]");
-      const main=row.querySelector(".member-main");
+      const btn=row.querySelector("[data-id]"),main=row.querySelector(".member-main");
       if(!btn||!main)return;
-      const id=Number(btn.dataset.id);
-      if(main.querySelector(".level-badge"))return;
+      const id=Number(btn.dataset.id);row.classList.add("library-member");
       const name=main.querySelector(".member-name");
-      if(name)name.insertAdjacentHTML("beforeend",levelBadgeHtml(id));
+      if(name&&!name.querySelector(".level-badge"))name.insertAdjacentHTML("beforeend",levelBadgeHtml(id));
+      if(!main.querySelector(".library-state")){const active=!!todayPlayer(id);main.insertAdjacentHTML("beforeend",`<span class="library-state ${active?"today":"saved"}">${active?"✓ วันนี้":"อยู่ในคลัง"}</span>`)}
     });
 
     // Free-play member list
