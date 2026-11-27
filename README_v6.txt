@@ -1,4 +1,4 @@
-KATOONz Queue v6.0.7 — Player Library + Hand Levels
+KATOONz Queue v6.0.8 — Player Library + Hand Levels
 
 ใหม่
 - หน้า 1 เปลี่ยนเป็น “คลังผู้เล่น” เก็บสมาชิกถาวร
@@ -27,7 +27,7 @@ Lv.4 -> N
 ใช้ index.html, mobile-enhancements.css, mobile-enhancements.js ทับ v6.0.3 เดิม
 
 
-เพิ่มใน v6.0.7 — Pastel Skill Bars
+เพิ่มใน v6.0.8 — Pastel Skill Bars
 เปลี่ยนการแสดงระดับมือจากตัวอักษร BB/NB/BG/N/S เป็นแถบสีพาสเทล:
 
 BB = Pink
@@ -43,7 +43,7 @@ S  = Yellow
 - ในหน้าตั้งค่า/แก้ไขผู้เล่น ยังเลือก BB/NB/BG/N/S ได้ตามเดิม
 
 
-เพิ่มใน v6.0.7 — Online PIN Sync
+เพิ่มใน v6.0.8 — Online PIN Sync
 - ใช้ PIN 6 หลักเชื่อมข้อมูลข้ามคอม / Smartphone / iPad
 - Sync แบบ Realtime
 - Sync ทั้ง:
@@ -61,7 +61,7 @@ S  = Yellow
 - PIN ถูก hash ก่อนใช้เป็น path ของห้องข้อมูล
 
 
-เพิ่มใน v6.0.7 — Drag & Drop Courts
+เพิ่มใน v6.0.8 — Drag & Drop Courts
 - ลากผู้เล่นที่ “กำลังรอ” จากคิวไปวางในช่องสนามได้
 - ลากชื่อสลับตำแหน่งภายในสนามเดียวกันได้
 - ลากสลับข้ามสนามได้ ตราบใดที่ทั้งสองสนามยังไม่กดเล่น
@@ -76,3 +76,13 @@ S  = Yellow
 
 ไฟล์ใหม่:
 - court-dragdrop.js
+
+
+เพิ่มใน v6.0.8 — Sync Refresh Fix
+- แก้ Refresh แล้วคลังผู้เล่นกลายเป็น 0
+- จำ PIN หลัง Refresh/เปิด browser ใหม่
+- Cloud ยังเป็นข้อมูลหลัก
+- มี Local Mirror ล่าสุดสำหรับ boot หน้าจอ
+- ทุกการแก้ไขบันทึก Mirror ทันที แล้ว Sync Cloud ตามหลัง
+- เมื่อรับข้อมูล Cloud จะอัปเดต Mirror และ storage หลัก
+- ป้องกันหน้าเว็บแสดง state ว่างระหว่างรอ Firebase

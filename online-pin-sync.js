@@ -1,31 +1,38 @@
 
-/* KATOONz Queue v6.0.6 — Online-only PIN Sync */
+/* KATOONz Queue v6.0.8 — Robust Online PIN Sync + Refresh-safe mirror */
 (()=>{
   "use strict";
 
-  const PIN_KEY="katoonz_queue_pin_room_v606";
-  const DEVICE_KEY="katoonz_queue_device_id_v606";
+  const PIN_KEY="katoonz_queue_pin_room_v608";
+  const OLD_PIN_KEYS=["katoonz_queue_pin_room_v606","katoonz_queue_pin_room_v607"];
+  const MIRROR_KEY="katoonz_queue_cloud_mirror_v608";
+  const CORE_KEY="katoonz_tomo_v5_offline";
+  const DEVICE_KEY="katoonz_queue_device_id_v608";
+
   let db=null,auth=null,roomRef=null,roomId=null;
   let applyingRemote=false,connected=false,ready=false,lastRemoteVersion=0;
   let cloudSaveTimer=null;
   let originalSave=null,originalRender=null;
 
   function $(s){return document.querySelector(s)}
+
   function status(text,kind="offline"){
     const dot=$("#pinSyncDot"),txt=$("#pinSyncStatus");
     if(dot){dot.classList.remove("online","offline","syncing");dot.classList.add(kind)}
     if(txt)txt.textContent=text;
   }
+
   function maskPin(pin){return pin?`${pin.slice(0,2)}••${pin.slice(-2)}`:"••••••"}
+
   function setConnectedUI(on,pin=""){
     $("#pinSyncConnect")?.classList.toggle("hidden",on);
     $("#pinSyncConnected")?.classList.toggle("hidden",!on);
     if($("#pinRoomMasked"))$("#pinRoomMasked").textContent=maskPin(pin);
   }
+
   function onlineGuard(){
     const blocked=!navigator.onLine || !connected || !ready;
     document.querySelectorAll("main button, main input, main select").forEach(el=>{
-      // Pairing / navigation may remain visible, but editing is disabled until sync is ready.
       el.classList.toggle("cloud-disabled",blocked);
     });
     document.querySelectorAll(".nav-btn,#mobileBottomNav button,#menuBtn,.font-btn").forEach(el=>{
@@ -34,10 +41,10 @@
   }
 
   function deviceId(){
-    let id=sessionStorage.getItem(DEVICE_KEY);
+    let id=localStorage.getItem(DEVICE_KEY);
     if(!id){
       id="d_"+Math.random().toString(36).slice(2,10)+"_"+Date.now().toString(36);
-      sessionStorage.setItem(DEVICE_KEY,id);
+      localStorage.setItem(DEVICE_KEY,id);
     }
     return id;
   }
@@ -48,26 +55,11 @@
     return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);
   }
 
-  function stripTransient(s){
-    // JSON copy protects Firebase from functions/undefined and prevents mutation.
-    const clone=JSON.parse(JSON.stringify(s||{}));
-    return clone;
-  }
-
-  function snapshotPayload(){
-    return {
-      version:Date.now(),
-      updatedBy:deviceId(),
-      state:stripTransient(window.state),
-      handLevels:loadHandLevels(),
-      schema:"ktqm-v6.0.6"
-    };
-  }
+  function clone(x){return JSON.parse(JSON.stringify(x||{}))}
 
   function loadHandLevels(){
-    try{
-      return JSON.parse(localStorage.getItem("katoonz_member_hand_levels_v6")||"{}")||{};
-    }catch(e){return {}}
+    try{return JSON.parse(localStorage.getItem("katoonz_member_hand_levels_v6")||"{}")||{}}
+    catch(e){return {}}
   }
 
   function saveHandLevels(map){
@@ -80,27 +72,27 @@
 
   function normalizeRemoteState(remoteState){
     if(!remoteState || typeof remoteState!=="object")return null;
-    const clone=JSON.parse(JSON.stringify(remoteState));
+    const s=clone(remoteState);
 
-    if(!Array.isArray(clone.members))clone.members=[];
-    if(!Array.isArray(clone.today))clone.today=[];
-    if(!Array.isArray(clone.courts))clone.courts=[];
-    if(!Array.isArray(clone.history))clone.history=[];
-    if(!clone.costs||typeof clone.costs!=="object")clone.costs={courtRate:120,courtCount:2,hours:2,shuttleRate:45,other:0};
-    if(!clone.plan||typeof clone.plan!=="object")clone.plan={items:[]};
-    if(!Array.isArray(clone.plan.items))clone.plan.items=[];
-    if(!clone.ui||typeof clone.ui!=="object")clone.ui={fontSize:"md",pairingMode:"balanced"};
+    if(!Array.isArray(s.members))s.members=[];
+    if(!Array.isArray(s.today))s.today=[];
+    if(!Array.isArray(s.courts))s.courts=[];
+    if(!Array.isArray(s.history))s.history=[];
+    if(!s.costs||typeof s.costs!=="object")
+      s.costs={courtRate:120,courtCount:2,hours:2,shuttleRate:45,other:0};
+    if(!s.plan||typeof s.plan!=="object")s.plan={items:[]};
+    if(!Array.isArray(s.plan.items))s.plan.items=[];
+    if(!s.ui||typeof s.ui!=="object")s.ui={fontSize:"md",pairingMode:"balanced"};
 
-    // Firebase arrays with null holes may arrive as objects; reconstruct court slots.
-    clone.courts=clone.courts.map((c,i)=>{
+    s.courts=s.courts.map((c,i)=>{
       const x={...c};
       let slots=x.slots;
       if(!Array.isArray(slots)){
         const arr=[null,null,null,null];
         if(slots&&typeof slots==="object"){
           Object.keys(slots).forEach(k=>{
-            const idx=Number(k);
-            if(Number.isInteger(idx)&&idx>=0&&idx<4)arr[idx]=slots[k]===0?null:slots[k];
+            const n=Number(k);
+            if(Number.isInteger(n)&&n>=0&&n<4)arr[n]=slots[k]===0?null:slots[k];
           });
         }
         slots=arr;
@@ -110,24 +102,85 @@
       return x;
     });
 
-    return clone;
+    return s;
+  }
+
+  function writeLocalMirror(payload){
+    try{
+      localStorage.setItem(MIRROR_KEY,JSON.stringify(payload));
+      // Also keep the core storage key current so app.js renders the latest
+      // data immediately on the next refresh, before Firebase finishes loading.
+      if(payload?.state) localStorage.setItem(CORE_KEY,JSON.stringify(payload.state));
+      if(payload?.handLevels) saveHandLevels(payload.handLevels);
+    }catch(e){console.warn("Local mirror failed",e)}
+  }
+
+  function readLocalMirror(){
+    try{return JSON.parse(localStorage.getItem(MIRROR_KEY)||"null")}
+    catch(e){return null}
+  }
+
+  function snapshotPayload(){
+    return {
+      version:Date.now(),
+      updatedBy:deviceId(),
+      state:clone(state),
+      handLevels:loadHandLevels(),
+      schema:"ktqm-v6.0.8"
+    };
+  }
+
+  function applyPayload(payload,{renderNow=true}={}){
+    if(!payload?.state)return false;
+    const normalized=normalizeRemoteState(payload.state);
+    if(!normalized)return false;
+
+    applyingRemote=true;
+    try{
+      state=normalized;
+      saveHandLevels(payload.handLevels||{});
+      lastRemoteVersion=Math.max(lastRemoteVersion,Number(payload.version)||0);
+      writeLocalMirror({
+        version:Number(payload.version)||Date.now(),
+        updatedBy:payload.updatedBy||"remote",
+        state:normalized,
+        handLevels:payload.handLevels||{},
+        schema:payload.schema||"ktqm-v6.0.8"
+      });
+      if(renderNow && originalRender)originalRender();
+    }finally{
+      applyingRemote=false;
+    }
+    return true;
   }
 
   async function pushCloudNow(){
     if(!connected||!ready||!roomRef||applyingRemote||!navigator.onLine)return;
     status("กำลัง Sync…","syncing");
+    const payload=snapshotPayload();
+
+    // Mirror first: refresh can never lose the current screen even if network drops mid-save.
+    writeLocalMirror(payload);
+
     try{
-      await roomRef.child("data").set(snapshotPayload());
+      await roomRef.child("data").set(payload);
+      lastRemoteVersion=payload.version;
       status("Sync แล้ว · ออนไลน์","online");
     }catch(e){
       console.error(e);
-      status("Sync ไม่สำเร็จ","offline");
+      status("Cloud ขัดข้อง · สำเนาในเครื่องยังอยู่","offline");
     }
   }
 
   function queueCloudSave(){
+    if(applyingRemote)return;
+
+    // Always mirror immediately.
+    const payload=snapshotPayload();
+    writeLocalMirror(payload);
+
     if(cloudSaveTimer)clearTimeout(cloudSaveTimer);
-    cloudSaveTimer=setTimeout(pushCloudNow,220);
+    cloudSaveTimer=setTimeout(pushCloudNow,180);
   }
 
   async function joinPin(pin,{silent=false}={}){
@@ -145,57 +198,46 @@
     roomId=await hashPin(pin);
     roomRef=db.ref("pinRooms/"+roomId);
 
+    // Persist across refresh/browser reopen.
+    localStorage.setItem(PIN_KEY,pin);
+    OLD_PIN_KEYS.forEach(k=>localStorage.removeItem(k));
+
     const snap=await roomRef.child("data").once("value");
     const existing=snap.val();
 
-    connected=true;ready=false;
-    sessionStorage.setItem(PIN_KEY,pin);
+    connected=true;
+    ready=false;
     setConnectedUI(true,pin);
 
     if(existing?.state){
-      applyingRemote=true;
-      const normalized=normalizeRemoteState(existing.state);
-      if(normalized){
-        window.state=normalized;
-        // The core functions close over the global state variable; assignment to state is required.
-        try{state=normalized}catch(e){}
-        saveHandLevels(existing.handLevels||{});
-        lastRemoteVersion=Number(existing.version)||0;
-        if(originalRender)originalRender();
-      }
-      applyingRemote=false;
+      applyPayload(existing);
     }else{
-      // First device creates the room from its current state/library.
+      // First room creation: use current state, which may itself have been restored
+      // from the local mirror/core storage during boot.
       await roomRef.child("meta").set({
         createdAt:firebase.database.ServerValue.TIMESTAMP,
-        schema:"ktqm-v6.0.6"
+        schema:"ktqm-v6.0.8"
       });
     }
 
     roomRef.child("data").off();
     roomRef.child("data").on("value",snap2=>{
       const data=snap2.val();
-      if(!data||!data.state)return;
+      if(!data?.state)return;
       const version=Number(data.version)||0;
+
+      // Ignore our own already-applied write.
       if(data.updatedBy===deviceId() && version<=lastRemoteVersion)return;
       if(version<lastRemoteVersion)return;
 
-      applyingRemote=true;
-      const normalized=normalizeRemoteState(data.state);
-      if(normalized){
-        try{state=normalized}catch(e){}
-        window.state=normalized;
-        saveHandLevels(data.handLevels||{});
-        lastRemoteVersion=version;
-        if(originalRender)originalRender();
-      }
-      applyingRemote=false;
+      applyPayload(data);
       status("รับข้อมูลล่าสุดแล้ว","online");
       onlineGuard();
     });
 
     ready=true;
     if(!existing?.state)await pushCloudNow();
+
     status("Sync แล้ว · ออนไลน์","online");
     onlineGuard();
     return true;
@@ -204,15 +246,33 @@
   function disconnectPin(){
     if(roomRef)roomRef.child("data").off();
     roomRef=null;roomId=null;connected=false;ready=false;
-    sessionStorage.removeItem(PIN_KEY);
+    localStorage.removeItem(PIN_KEY);
+    OLD_PIN_KEYS.forEach(k=>localStorage.removeItem(k));
     setConnectedUI(false);
     status("ยังไม่ได้เชื่อมต่อ","offline");
     onlineGuard();
   }
 
+  function restoreMirrorBeforeFirebase(){
+    const mirror=readLocalMirror();
+    if(mirror?.state){
+      const normalized=normalizeRemoteState(mirror.state);
+      if(normalized){
+        try{
+          state=normalized;
+          saveHandLevels(mirror.handLevels||{});
+          if(typeof render==="function")render();
+        }catch(e){}
+      }
+    }
+  }
+
   async function initFirebase(){
     try{
-      // Online-only: remove old PWA workers/caches so stale offline files do not run.
+      // Restore last known state immediately. This fixes the "refresh -> 0 members" flash/data loss.
+      restoreMirrorBeforeFirebase();
+
+      // Online-first: prevent stale offline app shell.
       if("serviceWorker" in navigator){
         const regs=await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.map(r=>r.unregister()));
@@ -222,24 +282,26 @@
         await Promise.all(keys.map(k=>caches.delete(k)));
       }
 
-      if(!window.firebase || !window.KTQM_FIREBASE_CONFIG)throw new Error("Firebase libraries/config missing");
+      if(!window.firebase || !window.KTQM_FIREBASE_CONFIG)
+        throw new Error("Firebase libraries/config missing");
+
       if(!firebase.apps.length)firebase.initializeApp(window.KTQM_FIREBASE_CONFIG);
       auth=firebase.auth();
       db=firebase.database();
 
       await auth.signInAnonymously();
 
-      originalSave=window.save || save;
-      originalRender=window.render || render;
+      originalSave=save;
+      originalRender=render;
 
-      // Cloud is the primary persistence path.
-      window.save=save=function(){
-        if(!applyingRemote)queueCloudSave();
+      // Replace core save with mirrored cloud save.
+      save=function(){
+        queueCloudSave();
       };
 
-      // Preserve rendering behavior and update sync status afterwards.
-      window.render=render=function(){
-        originalRender();
+      const baseRender=render;
+      render=function(){
+        baseRender();
         onlineGuard();
       };
 
@@ -257,22 +319,41 @@
         onlineGuard();
         if(connected)pushCloudNow();
       });
+
       window.addEventListener("offline",()=>{
-        status("Offline · แก้ไขไม่ได้","offline");
+        status("Offline · แสดงสำเนาล่าสุด","offline");
         onlineGuard();
       });
 
-      const oldPin=sessionStorage.getItem(PIN_KEY);
-      if(oldPin){
-        if($("#pinSyncInput"))$("#pinSyncInput").value=oldPin;
-        await joinPin(oldPin,{silent:true});
+      // Save mirror on lifecycle transitions.
+      document.addEventListener("visibilitychange",()=>{
+        if(document.visibilityState==="hidden" && typeof state!=="undefined"){
+          writeLocalMirror(snapshotPayload());
+        }
+      });
+      window.addEventListener("pagehide",()=>{
+        if(typeof state!=="undefined")writeLocalMirror(snapshotPayload());
+      });
+
+      // Migrate prior PIN key if it exists.
+      let pin=localStorage.getItem(PIN_KEY);
+      if(!pin){
+        for(const k of OLD_PIN_KEYS){
+          const old=localStorage.getItem(k) || sessionStorage.getItem(k);
+          if(old){pin=old;break}
+        }
+      }
+
+      if(pin){
+        if($("#pinSyncInput"))$("#pinSyncInput").value=pin;
+        await joinPin(pin,{silent:true});
       }else{
         status("ออนไลน์ · ใส่ PIN 6 หลัก","offline");
         onlineGuard();
       }
     }catch(e){
       console.error(e);
-      status("เชื่อม Firebase ไม่สำเร็จ","offline");
+      status("เชื่อม Firebase ไม่สำเร็จ · ใช้สำเนาล่าสุด","offline");
       onlineGuard();
     }
   }
