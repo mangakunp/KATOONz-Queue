@@ -1,4 +1,4 @@
-KATOONz Queue v6.0.8 — Firebase Setup
+KATOONz Queue v6.0.9 — Firebase Setup
 
 1) Firebase Console > Authentication > Sign-in method
    เปิด Anonymous
@@ -18,11 +18,11 @@ KATOONz Queue v6.0.8 — Firebase Setup
 
 สำคัญ:
 - เวอร์ชันนี้ Online-only
-- Service Worker และ Cache เก่าจะถูก unregister/ล้างเมื่อเปิด v6.0.8
+- Service Worker และ Cache เก่าจะถูก unregister/ล้างเมื่อเปิด v6.0.9
 - หาก Offline ระบบจะล็อกการแก้ไขจนกว่าจะกลับมา Online
 
 
-v6.0.8 แก้ปัญหา Refresh แล้วรายชื่อหาย:
+v6.0.9 แก้ปัญหา Refresh แล้วรายชื่อหาย:
 - จำ PIN ใน localStorage
 - เก็บ Cloud Mirror ล่าสุดในเครื่อง
 - อัปเดต local core storage ทุกครั้งที่มีข้อมูลใหม่

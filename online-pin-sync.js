@@ -1,5 +1,5 @@
 
-/* KATOONz Queue v6.0.8 — Robust Online PIN Sync + Refresh-safe mirror */
+/* KATOONz Queue v6.0.9 — Robust Online PIN Sync + Refresh-safe mirror */
 (()=>{
   "use strict";
 
@@ -126,7 +126,7 @@
       updatedBy:deviceId(),
       state:clone(state),
       handLevels:loadHandLevels(),
-      schema:"ktqm-v6.0.8"
+      schema:"ktqm-v6.0.9"
     };
   }
 
@@ -145,7 +145,7 @@
         updatedBy:payload.updatedBy||"remote",
         state:normalized,
         handLevels:payload.handLevels||{},
-        schema:payload.schema||"ktqm-v6.0.8"
+        schema:payload.schema||"ktqm-v6.0.9"
       });
       if(renderNow && originalRender)originalRender();
     }finally{
@@ -216,7 +216,7 @@
       // from the local mirror/core storage during boot.
       await roomRef.child("meta").set({
         createdAt:firebase.database.ServerValue.TIMESTAMP,
-        schema:"ktqm-v6.0.8"
+        schema:"ktqm-v6.0.9"
       });
     }
 
