@@ -1,5 +1,5 @@
 
-/* KATOONz Queue v6.0.9 — New Day keeps Player Library */
+/* KATOONz Queue v6.1.0 — New Day keeps Player Library */
 (()=>{
   "use strict";
 

@@ -1,5 +1,5 @@
 
-/* KATOONz Queue v6.0.9 — Robust Online PIN Sync + Refresh-safe mirror */
+/* KATOONz Queue v6.1.0 — Robust Online PIN Sync + Refresh-safe mirror */
 (()=>{
   "use strict";
 
@@ -58,12 +58,12 @@
   function clone(x){return JSON.parse(JSON.stringify(x||{}))}
 
   function loadHandLevels(){
-    try{return JSON.parse(localStorage.getItem("katoonz_member_hand_levels_v6")||"{}")||{}}
+    try{return JSON.parse(localStorage.getItem("katoonz_member_hand_levels_v61")||"{}")||{}}
     catch(e){return {}}
   }
 
   function saveHandLevels(map){
-    try{localStorage.setItem("katoonz_member_hand_levels_v6",JSON.stringify(map||{}))}catch(e){}
+    try{localStorage.setItem("katoonz_member_hand_levels_v61",JSON.stringify(map||{}))}catch(e){}
     if(typeof levelMap!=="undefined"){
       Object.keys(levelMap).forEach(k=>delete levelMap[k]);
       Object.assign(levelMap,map||{});
@@ -126,7 +126,7 @@
       updatedBy:deviceId(),
       state:clone(state),
       handLevels:loadHandLevels(),
-      schema:"ktqm-v6.0.9"
+      schema:"ktqm-v6.1.0"
     };
   }
 
@@ -145,7 +145,7 @@
         updatedBy:payload.updatedBy||"remote",
         state:normalized,
         handLevels:payload.handLevels||{},
-        schema:payload.schema||"ktqm-v6.0.9"
+        schema:payload.schema||"ktqm-v6.1.0"
       });
       if(renderNow && originalRender)originalRender();
     }finally{
@@ -216,7 +216,7 @@
       // from the local mirror/core storage during boot.
       await roomRef.child("meta").set({
         createdAt:firebase.database.ServerValue.TIMESTAMP,
-        schema:"ktqm-v6.0.9"
+        schema:"ktqm-v6.1.0"
       });
     }
 

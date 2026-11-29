@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css?v=5.9.9.2">
-  <link rel="stylesheet" href="mobile-enhancements.css?v=6.0.9">
-  <title>KATOONz x TOMO Queue Manager v6.0.9</title>
+  <link rel="stylesheet" href="mobile-enhancements.css?v=6.1.0">
+  <title>KATOONz x TOMO Queue Manager v6.1.0</title>
 </head>
 <body>
 <div class="app-shell">
@@ -20,7 +20,7 @@
       <div class="brand-icon">🏸</div>
       <div>
         <b>KATOONz x TOMO</b>
-        <small>Queue Manager · v6.0.9</small>
+        <small>Queue Manager · v6.1.0</small>
       </div>
     </div>
     <nav class="side-nav">
@@ -347,9 +347,15 @@
     <div class="modal-head"><h3 id="memberModalTitle">เพิ่มผู้เล่น</h3><button class="modal-close">×</button></div>
     <label>ชื่อผู้เล่น<input id="memberNameInput" placeholder="เช่น K'T"></label>
     <label>ระดับมือ
-<select id="memberLvSelect">
-<option value="BB">BB</option><option value="NB">NB</option><option value="BG" selected>BG</option><option value="N">N</option><option value="S">S</option>
-</select></label>
+      <select id="memberLvSelect">
+        <option value="P">P</option>
+        <option value="S">S</option>
+        <option value="N">N</option>
+        <option value="BG" selected>BG</option>
+        <option value="NB">NB</option>
+        <option value="BB">BB</option>
+      </select>
+    </label>
     <button id="saveMemberBtn" class="primary wide">บันทึก</button>
   </div>
 </div>
@@ -359,10 +365,18 @@
   <div class="modal-card">
     <div class="modal-head"><h3 id="quickEditTitle">แก้ไขผู้เล่น</h3><button class="modal-close">×</button></div>
     <div id="quickNameBlock"><label>ชื่อผู้เล่น<input id="quickNameInput"></label></div>
-    <div id="quickLevelBlock"><label>ระดับมือ
-<select id="quickLvSelect">
-<option value="BB">BB</option><option value="NB">NB</option><option value="BG">BG</option><option value="N">N</option><option value="S">S</option>
-</select></label></div>
+    <div id="quickLevelBlock">
+      <label>ระดับมือ
+        <select id="quickLvSelect">
+          <option value="P">P</option>
+          <option value="S">S</option>
+          <option value="N">N</option>
+          <option value="BG">BG</option>
+          <option value="NB">NB</option>
+          <option value="BB">BB</option>
+        </select>
+      </label>
+    </div>
     <button id="saveQuickEditBtn" class="primary wide">บันทึก</button>
   </div>
 </div>
@@ -387,11 +401,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=6.0.9"></script>
+<script src="firebase-config.js?v=6.1.0"></script>
 <script src="app.js?v=5.9.9.2"></script>
-<script src="mobile-enhancements.js?v=6.0.9"></script>
-<script src="online-pin-sync.js?v=6.0.9"></script>
-<script src="court-dragdrop.js?v=6.0.9"></script>
-<script src="safe-new-day.js?v=6.0.9"></script>
+<script src="mobile-enhancements.js?v=6.1.0"></script>
+<script src="online-pin-sync.js?v=6.1.0"></script>
+<script src="court-dragdrop.js?v=6.1.0"></script>
+<script src="safe-new-day.js?v=6.1.0"></script>
 </body>
 </html>

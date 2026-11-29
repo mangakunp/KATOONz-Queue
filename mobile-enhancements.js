@@ -3,21 +3,36 @@
 (()=>{
   "use strict";
 
-  const LEVEL_KEY="katoonz_member_hand_levels_v6";
-  const OLD_LEVEL_KEY="katoonz_member_levels_v6";
-  const LEVELS={BB:{label:"BB",rank:1,cls:"bb"},NB:{label:"NB",rank:2,cls:"nb"},BG:{label:"BG",rank:3,cls:"bg"},N:{label:"N",rank:4,cls:"n"},S:{label:"S",rank:5,cls:"s"}};
-  function loadLevelMap(){try{const cur=JSON.parse(localStorage.getItem(LEVEL_KEY)||"{}");if(cur&&Object.keys(cur).length)return cur;const old=JSON.parse(localStorage.getItem(OLD_LEVEL_KEY)||"{}");const cv={};const map={1:"BB",2:"NB",3:"BG",4:"N"};Object.keys(old||{}).forEach(id=>cv[id]=map[Number(old[id])]||"BG");localStorage.setItem(LEVEL_KEY,JSON.stringify(cv));return cv}catch(e){return {}}}
+  const LEVEL_KEY="katoonz_member_hand_levels_v61";
+  const OLD_LEVEL_KEYS=["katoonz_member_hand_levels_v6","katoonz_member_levels_v6"];
+  const LEVELS={P:{label:"P",rank:1,cls:"p"},S:{label:"S",rank:2,cls:"s"},N:{label:"N",rank:3,cls:"n"},BG:{label:"BG",rank:4,cls:"bg"},NB:{label:"NB",rank:5,cls:"nb"},BB:{label:"BB",rank:6,cls:"bb"}};
+  function loadLevelMap(){
+    try{
+      const cur=JSON.parse(localStorage.getItem(LEVEL_KEY)||"{}");
+      if(cur&&Object.keys(cur).length)return cur;
+      for(const key of OLD_LEVEL_KEYS){
+        const old=JSON.parse(localStorage.getItem(key)||"{}");
+        if(old&&Object.keys(old).length){
+          const cv={};
+          const ms={BB:"P",NB:"S",BG:"N",N:"BG",S:"NB"};
+          const mn={1:"P",2:"S",3:"N",4:"BG",5:"NB"};
+          Object.keys(old).forEach(id=>cv[id]=ms[old[id]]||mn[Number(old[id])]||"BG");
+          localStorage.setItem(LEVEL_KEY,JSON.stringify(cv));
+          return cv;
+        }
+      }
+    }catch(e){}
+    return {};
+  }
   function saveLevelMap(){try{localStorage.setItem(LEVEL_KEY,JSON.stringify(levelMap))}catch(e){}}
   let levelMap=loadLevelMap();
-  function normalizeLevel(v){if(typeof v==="string"&&LEVELS[v])return v;return ({1:"BB",2:"NB",3:"BG",4:"N",5:"S"})[Number(v)]||"BG"}
-  function memberLevel(id){return normalizeLevel(levelMap[String(id)]??"BG")}
-  function memberLevelRank(id){return LEVELS[memberLevel(id)].rank}
+  function normalizeLevel(v){if(typeof v==="string"&&LEVELS[v])return v;return ({1:"P",2:"S",3:"N",4:"BG",5:"NB",6:"BB"})[Number(v)]||"BG"}
+  function memberLevel(id){return normalizeLevel(levelMap[String(id)]??levelMap[id]??"BG")}
+  function memberLevelRank(id){return LEVELS[memberLevel(id)]?.rank||4}
   function setMemberLevel(id,lv){levelMap[String(id)]=normalizeLevel(lv);saveLevelMap()}
-  function removeMemberLevel(id){delete levelMap[String(id)];saveLevelMap()}
-  function levelBadgeHtml(id){
-    const lv=memberLevel(id),i=LEVELS[lv];
-    return `<span class="level-badge ${i.cls}" title="ระดับมือ ${i.label}" aria-label="ระดับมือ ${i.label}"></span>`
-  }" title="ระดับมือ ${i.label}">${i.label}</span>`}
+  function removeMemberLevel(id){delete levelMap[String(id)];delete levelMap[id];saveLevelMap()}
+  function levelBadgeHtml(id){const lv=memberLevel(id),i=LEVELS[lv];return `<span class="level-badge ${i.cls}" title="ระดับมือ ${i.label}" aria-label="ระดับมือ ${i.label}"></span>`}
+
   if(typeof state==="undefined" || typeof save!=="function" || typeof render!=="function"){
     console.error("KATOONz v6 layer: core app not loaded");
     return;
@@ -31,8 +46,8 @@
     },
     levelbalance:{
       icon:"💪",name:"บาลานซ์มือ",
-      desc:"จัดเกมให้ระดับมือใกล้กัน: BB/NB, BG/N และ S จะถูกจับกับระดับใกล้เคียงก่อน",
-      note:"เลือก 4 คนที่ระดับมือใกล้กันที่สุด แล้วค่อยบาลานซ์ทีม"
+      desc:"จัดเกมให้ระดับมือใกล้กันตามลำดับ P < S < N < BG < NB < BB",
+      note:"เลือก 4 คนระดับใกล้กันก่อน แล้วค่อยบาลานซ์ทีมภายในเกม"
     },
     newpeople:{
       icon:"🆕",name:"เจอคนใหม่",
@@ -110,9 +125,9 @@
 
 
 
-  function skillBandForLevel(lv){const r=LEVELS[normalizeLevel(lv)].rank;return r<=2?"beginner":r<=4?"middle":"advanced"}
+  function skillBandForLevel(lv){const r=LEVELS[normalizeLevel(lv)]?.rank||4;return r<=2?"lower":r<=4?"middle":"upper"}
   function skillBandForMember(id){return skillBandForLevel(memberLevel(id))}
-  function skillBandLabelFromIds(ids){const ranks=ids.map(memberLevelRank);const map={1:"BB",2:"NB",3:"BG",4:"N",5:"S"};const mn=Math.min(...ranks),mx=Math.max(...ranks);return mn===mx?map[mn]:`${map[mn]}–${map[mx]}`}
+  function skillBandLabelFromIds(ids){if(!ids?.length)return "";const ranks=ids.map(memberLevelRank);const map={1:"P",2:"S",3:"N",4:"BG",5:"NB",6:"BB"};const mn=Math.min(...ranks),mx=Math.max(...ranks);return mn===mx?map[mn]:`${map[mn]}–${map[mx]}`}
   function groupLevelSpread(ids){const r=ids.map(memberLevelRank);return Math.max(...r)-Math.min(...r)}
   function sameBand(ids){return new Set(ids.map(skillBandForMember)).size===1}
 
